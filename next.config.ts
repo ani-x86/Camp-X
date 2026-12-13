@@ -1,3 +1,4 @@
+import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 
 const CSP_HEADER = [
@@ -5,7 +6,8 @@ const CSP_HEADER = [
   "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://res.cloudinary.com",
-  "connect-src 'self' https://api.cloudinary.com",
+  "connect-src 'self' https://api.cloudinary.com https://*.sentry.io",
+  "worker-src 'self' blob:",
   "font-src 'self' data:",
   "frame-ancestors 'none'",
   "base-uri 'self'",
@@ -13,6 +15,7 @@ const CSP_HEADER = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: ["argon2"],
   images: {
     remotePatterns: [
       {
@@ -41,4 +44,10 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withSentryConfig(nextConfig, {
+  org: "ani-07",
+  project: "javascript-nextjs",
+  silent: !process.env.CI,
+  widenClientFileUpload: true,
+  ...(process.env.SENTRY_AUTH_TOKEN ? { authToken: process.env.SENTRY_AUTH_TOKEN } : {}),
+});

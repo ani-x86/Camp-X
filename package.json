@@ -18,10 +18,12 @@
     "db:generate": "prisma generate",
     "db:seed": "tsx --env-file=.env prisma/seed.ts",
     "import:students": "tsx --env-file=.env scripts/import-students.ts",
-    "admin:promote": "tsx --env-file=.env scripts/promote-admin.ts"
+    "admin:promote": "tsx --env-file=.env scripts/promote-admin.ts",
+    "postinstall": "prisma generate"
   },
   "dependencies": {
     "@prisma/client": "^6.6.0",
+    "@sentry/nextjs": "^11.27.0",
     "@upstash/ratelimit": "^2.2.4",
     "@upstash/redis": "^1.41.1",
     "argon2": "^0.43.0",
@@ -58,5 +60,13 @@
     "tsx": "^4.19.3",
     "typescript": "^5.8.3",
     "vitest": "^3.1.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "argon2",
+      "prisma",
+      "@prisma/client",
+      "@prisma/engines"
+    ]
   }
 }
