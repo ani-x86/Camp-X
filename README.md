@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./.github/readme/banner.svg" alt="CampX, the campus-only marketplace" width="100%">
+<h1 align="center">CampX</h1>
 
 <p align="center"><b>Buy, sell and pass down, only with students from your campus.</b></p>
 
