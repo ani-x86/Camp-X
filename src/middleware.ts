@@ -7,6 +7,8 @@ function isStaticAsset(pathname: string): boolean {
   return (
     pathname.startsWith("/_next") ||
     pathname.startsWith("/spots/") ||
+    pathname.startsWith("/icon") ||
+    pathname === "/manifest.webmanifest" ||
     pathname === "/favicon.ico" ||
     pathname === "/robots.txt"
   );

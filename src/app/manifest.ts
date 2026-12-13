@@ -11,9 +11,9 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#ff7a3d",
     icons: [
       {
-        src: "/spots/01_college_campus_building_3_4.png",
-        sizes: "512x512",
-        type: "image/png",
+        src: "/icon.jpg",
+        sizes: "1024x1024",
+        type: "image/jpeg",
       },
     ],
   };
