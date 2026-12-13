@@ -2,6 +2,8 @@
 
 <img src="./.github/readme/banner.svg" alt="CampX, the campus-only marketplace" width="100%">
 
+<p align="center"><b>Buy, sell and pass down, only with students from your campus.</b></p>
+
 <br>
 
 **Sell your old stuff. Grab someone else's. Meet at a proper campus spot.**
