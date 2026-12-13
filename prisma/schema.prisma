@@ -1,0 +1,266 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  student
+  admin
+
+  @@map("user_role")
+}
+
+enum ListingStatus {
+  available
+  reserved
+  sold
+  removed
+
+  @@map("listing_status")
+}
+
+enum ItemCondition {
+  new
+  like_new
+  good
+  fair
+
+  @@map("item_condition")
+}
+
+enum ItemCategory {
+  books
+  electronics
+  lab_gear
+  stationery
+  hostel
+  clothing
+  other
+
+  @@map("item_category")
+}
+
+enum TradeStatus {
+  grabbed
+  meetup_proposed
+  meetup_confirmed
+  completed
+  cancelled
+  expired
+  disputed
+
+  @@map("trade_status")
+}
+
+model Branch {
+  id    Int    @id @default(autoincrement()) @db.SmallInt
+  code  String @unique
+  name  String
+  users User[]
+
+  @@map("branches")
+}
+
+model LocalGuardian {
+  id    Int    @id @default(autoincrement()) @db.SmallInt
+  name  String @unique
+  users User[]
+
+  @@map("local_guardians")
+}
+
+model User {
+  id                 String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  prn                String         @unique
+  fullName           String         @map("full_name")
+  rollNo             Int            @map("roll_no") @db.SmallInt
+  branchId           Int            @map("branch_id") @db.SmallInt
+  year               Int            @db.SmallInt
+  joinYear           Int            @map("join_year") @db.SmallInt
+  endYear            Int            @map("end_year") @db.SmallInt
+  collegeName        String         @map("college_name")
+  localGuardianId    Int?           @map("local_guardian_id") @db.SmallInt
+  phone              String?        @unique
+  passwordHash       String         @map("password_hash")
+  mustChangePassword Boolean        @default(true) @map("must_change_password")
+  tokenVersion       Int            @default(0) @map("token_version")
+  failedLogins       Int            @default(0) @map("failed_logins") @db.SmallInt
+  lockedUntil        DateTime?      @map("locked_until") @db.Timestamptz(6)
+  role               UserRole       @default(student)
+  isActive           Boolean        @default(true) @map("is_active")
+  createdAt          DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  branch         Branch         @relation(fields: [branchId], references: [id])
+  localGuardian  LocalGuardian? @relation(fields: [localGuardianId], references: [id])
+  listings       Listing[]
+  buyerTrades    Trade[]        @relation("BuyerTrades")
+  sellerTrades   Trade[]        @relation("SellerTrades")
+  proposedTrades Trade[]        @relation("ProposedTrades")
+  notifications  Notification[]
+  reports        Report[]
+  auditLogs      AuditLog[]
+  wishlistItems  WishlistItem[]
+
+  @@index([branchId, joinYear, rollNo], map: "users_class_idx")
+  @@index([localGuardianId], map: "users_guardian_idx")
+  @@map("users")
+}
+
+model Listing {
+  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sellerId    String        @map("seller_id") @db.Uuid
+  title       String
+  description String        @default("")
+  category    ItemCategory
+  condition   ItemCondition
+  price       Int
+  status      ListingStatus @default(available)
+  version     Int           @default(0)
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  soldAt      DateTime?     @map("sold_at") @db.Timestamptz(6)
+
+  seller        User           @relation(fields: [sellerId], references: [id])
+  images        ListingImage[]
+  trades        Trade[]
+  reports       Report[]
+  wishlistItems WishlistItem[]
+
+  @@index([sellerId, createdAt(sort: Desc)], map: "listings_seller_idx")
+  @@map("listings")
+}
+
+model ListingImage {
+  id                 String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  listingId          String @map("listing_id") @db.Uuid
+  cloudinaryPublicId String @map("cloudinary_public_id")
+  url                String
+  position           Int    @db.SmallInt
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@unique([listingId, position])
+  @@map("listing_images")
+}
+
+model MeetingSpot {
+  id        String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String  @unique
+  imageUrl  String  @map("image_url")
+  sortOrder Int     @default(0) @map("sort_order") @db.SmallInt
+  isActive  Boolean @default(true) @map("is_active")
+
+  trades Trade[]
+
+  @@map("meeting_spots")
+}
+
+model Trade {
+  id              String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  listingId       String      @map("listing_id") @db.Uuid
+  buyerId         String      @map("buyer_id") @db.Uuid
+  sellerId        String      @map("seller_id") @db.Uuid
+  status          TradeStatus @default(grabbed)
+  spotId          String?     @map("spot_id") @db.Uuid
+  meetAt          DateTime?   @map("meet_at") @db.Timestamptz(6)
+  proposedBy      String?     @map("proposed_by") @db.Uuid
+  counterUsed     Boolean     @default(false) @map("counter_used")
+  buyerReceivedAt DateTime?   @map("buyer_received_at") @db.Timestamptz(6)
+  sellerPaidAt    DateTime?   @map("seller_paid_at") @db.Timestamptz(6)
+  cancelReason    String?     @map("cancel_reason")
+  expiresAt       DateTime?   @map("expires_at") @db.Timestamptz(6)
+  createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  listing  Listing      @relation(fields: [listingId], references: [id])
+  buyer    User         @relation("BuyerTrades", fields: [buyerId], references: [id])
+  seller   User         @relation("SellerTrades", fields: [sellerId], references: [id])
+  spot     MeetingSpot? @relation(fields: [spotId], references: [id])
+  proposer User?        @relation("ProposedTrades", fields: [proposedBy], references: [id])
+
+  @@index([buyerId, createdAt(sort: Desc)], map: "trades_buyer_idx")
+  @@index([sellerId, createdAt(sort: Desc)], map: "trades_seller_idx")
+  @@map("trades")
+}
+
+model Notification {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  type      String
+  payload   Json      @default("{}")
+  readAt    DateTime? @map("read_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt(sort: Desc)], map: "notifications_user_idx")
+  @@map("notifications")
+}
+
+model Report {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  listingId  String   @map("listing_id") @db.Uuid
+  reporterId String   @map("reporter_id") @db.Uuid
+  reason     String
+  status     String   @default("open")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  listing  Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  reporter User    @relation(fields: [reporterId], references: [id])
+
+  @@unique([listingId, reporterId])
+  @@map("reports")
+}
+
+model AuditLog {
+  id        BigInt   @id @default(autoincrement())
+  actorId   String?  @map("actor_id") @db.Uuid
+  action    String
+  target    String?
+  meta      Json     @default("{}")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  actor User? @relation(fields: [actorId], references: [id])
+
+  @@map("audit_log")
+}
+
+model PriceStat {
+  category  ItemCategory @id
+  median    Int
+  p25       Int
+  p75       Int
+  sample    Int
+  updatedAt DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("price_stats")
+}
+
+model WishlistItem {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  listingId String   @map("listing_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, listingId])
+  @@index([userId, createdAt(sort: Desc)], map: "wishlist_user_idx")
+  @@map("wishlist_items")
+}
+
+model KpiEvent {
+  id        BigInt   @id @default(autoincrement())
+  eventType String   @map("event_type")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([eventType, createdAt(sort: Desc)], map: "kpi_events_type_created_idx")
+  @@map("kpi_events")
+}

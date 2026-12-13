@@ -1,0 +1,18 @@
+-- Rollback for 0001_init (drops all CampX tables and enum types)
+DROP TABLE IF EXISTS price_stats CASCADE;
+DROP TABLE IF EXISTS audit_log CASCADE;
+DROP TABLE IF EXISTS reports CASCADE;
+DROP TABLE IF EXISTS notifications CASCADE;
+DROP TABLE IF EXISTS trades CASCADE;
+DROP TABLE IF EXISTS meeting_spots CASCADE;
+DROP TABLE IF EXISTS listing_images CASCADE;
+DROP TABLE IF EXISTS listings CASCADE;
+DROP TABLE IF EXISTS users CASCADE;
+DROP TABLE IF EXISTS local_guardians CASCADE;
+DROP TABLE IF EXISTS branches CASCADE;
+
+DROP TYPE IF EXISTS trade_status;
+DROP TYPE IF EXISTS item_category;
+DROP TYPE IF EXISTS item_condition;
+DROP TYPE IF EXISTS listing_status;
+DROP TYPE IF EXISTS user_role;
