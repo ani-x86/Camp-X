@@ -3,6 +3,7 @@
 import { ImagePlus, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
+import { redactCloudinaryApiKey } from "@/lib/cloudinary-errors";
 
 export interface UploadedImageRef {
   cloudinaryPublicId: string;
@@ -99,7 +100,11 @@ export function ImageUploader({
         }
 
         const form = new FormData();
-        form.append("file", compressed, "upload.webp");
+        form.append(
+          "file",
+          compressed,
+          compressed.type === "image/png" ? "upload.png" : "upload.webp",
+        );
         form.append("api_key", signJson.data.apiKey);
         form.append("timestamp", String(signJson.data.timestamp));
         form.append("folder", signJson.data.folder);
@@ -110,13 +115,22 @@ export function ImageUploader({
           `https://api.cloudinary.com/v1_1/${signJson.data.cloudName}/image/upload`,
           { method: "POST", body: form },
         );
-        if (!cloudRes.ok) {
-          throw new Error("Cloudinary upload failed");
-        }
         const cloudData = (await cloudRes.json()) as {
           public_id?: string;
           secure_url?: string;
+          error?: { message?: string };
         };
+        if (!cloudRes.ok) {
+          const providerReason = cloudData.error?.message
+            ? redactCloudinaryApiKey(cloudData.error.message)
+            : undefined;
+          const reason = providerReason ?? `HTTP ${cloudRes.status}`;
+          const credentialHint =
+            cloudRes.status === 401
+              ? " Verify the active Cloudinary credentials in the deployment environment."
+              : "";
+          throw new Error(`Cloudinary upload failed: ${reason}.${credentialHint}`);
+        }
         if (!cloudData.public_id || !cloudData.secure_url) {
           throw new Error("Invalid Cloudinary response");
         }
@@ -136,7 +150,9 @@ export function ImageUploader({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium">Photos ({images.length}/{maxImages})</span>
+        <span className="text-sm font-medium">
+          Photos ({images.length}/{maxImages})
+        </span>
         {images.length < maxImages ? (
           <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-sm font-medium hover:bg-[var(--bg-elevated)]">
             <ImagePlus className="h-4 w-4" strokeWidth={1.75} />

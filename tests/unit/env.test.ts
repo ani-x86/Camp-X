@@ -22,12 +22,37 @@ describe("validateEnv", () => {
   });
 
   it("rejects a short JWT_SECRET", () => {
-    expect(() => validateEnv({ ...validEnv, JWT_SECRET: "too-short" })).toThrow(
-      /JWT_SECRET/,
-    );
+    expect(() => validateEnv({ ...validEnv, JWT_SECRET: "too-short" })).toThrow(/JWT_SECRET/);
   });
 
   it("rejects missing DATABASE_URL", () => {
     expect(() => validateEnv({ ...validEnv, DATABASE_URL: "" })).toThrow(/DATABASE_URL/);
+  });
+
+  it("accepts CLOUDINARY_URL without individual Cloudinary credentials", () => {
+    const {
+      CLOUDINARY_CLOUD_NAME: _cloudName,
+      CLOUDINARY_API_KEY: _apiKey,
+      CLOUDINARY_API_SECRET: _apiSecret,
+      ...envWithoutIndividualCredentials
+    } = validEnv;
+
+    expect(
+      validateEnv({
+        ...envWithoutIndividualCredentials,
+        CLOUDINARY_URL: "cloudinary://key:secret@campx",
+      }).CLOUDINARY_URL,
+    ).toBe("cloudinary://key:secret@campx");
+  });
+
+  it("rejects environments with no Cloudinary credentials", () => {
+    const {
+      CLOUDINARY_CLOUD_NAME: _cloudName,
+      CLOUDINARY_API_KEY: _apiKey,
+      CLOUDINARY_API_SECRET: _apiSecret,
+      ...envWithoutCloudinaryCredentials
+    } = validEnv;
+
+    expect(() => validateEnv(envWithoutCloudinaryCredentials)).toThrow(/CLOUDINARY_URL/);
   });
 });

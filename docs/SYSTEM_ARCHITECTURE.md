@@ -136,7 +136,7 @@ After any mutation, call `revalidateTag`/`revalidatePath` for affected views.
 - Backups: daily DB snapshot (provider-managed); Cloudinary assets are recoverable from DB references.
 
 ## 9. Environment variables
-`DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `CRON_SECRET`, `SENTRY_DSN`, `APP_TIMEZONE=Asia/Kolkata`. Only `NEXT_PUBLIC_*` values may reach the client; secrets are validated at boot with Zod (`src/lib/env.ts`).
+`DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, either `CLOUDINARY_URL` or the individual `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` values, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `CRON_SECRET`, `SENTRY_DSN`, and `APP_TIMEZONE=Asia/Kolkata`. When both Cloudinary formats are set, `CLOUDINARY_URL` is authoritative. Only public values may reach the client; secrets are validated at boot with Zod (`src/lib/env.ts`).
 
 ## 10. Directory layout
 ```

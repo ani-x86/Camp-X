@@ -169,7 +169,8 @@ After the import, delete `credentials.csv`. It has done its job.
 | `DIRECT_URL` | Supabase direct connection (migrations only) |
 | `JWT_SECRET` | Long random string for sessions |
 | `CRON_SECRET` | Long random string that protects the cron routes |
-| `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Image uploads |
+| `CLOUDINARY_URL` | Preferred Cloudinary connection string for image uploads |
+| `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Alternative Cloudinary credentials; ignored when `CLOUDINARY_URL` is set |
 | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Rate limiting |
 | `SENTRY_DSN` | Optional, error tracking |
 | `APP_TIMEZONE` | `Asia/Kolkata` |
